@@ -14,8 +14,15 @@ export interface OfflineIndexMeta {
   filesFailed: number;
 }
 
+// Neutraliza celdas de texto que Excel podría interpretar como fórmulas (=, +, -, @, tab, CR).
+const FORMULA_PREFIX = /^[\t\r ]*[=+\-@\t\r]/;
+
 function csvEscape(value: unknown): string {
-  const text = value == null ? "" : String(value);
+  if (value == null) return "";
+  let text = String(value);
+  if (typeof value === "string" && FORMULA_PREFIX.test(text)) {
+    text = `'${text}`;
+  }
   return /[",\r\n;]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

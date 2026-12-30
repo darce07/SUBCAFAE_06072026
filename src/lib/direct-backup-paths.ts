@@ -61,6 +61,8 @@ const WINDOWS_RESERVED_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
 // Caracteres prohibidos en nombres de archivo/carpeta en Windows + caracteres de control.
 const INVALID_WINDOWS_CHARS = /[<>:"/\\|?*\p{Cc}]/gu;
+// Regex sin bandera global para `.test()`, evitando estado persistente en `lastIndex`.
+const HAS_INVALID_WINDOWS_CHARS = /[<>:"/\\|?*\p{Cc}]/u;
 
 export function sanitizeWindowsSegment(value: string, maxLength = 60, fallback = "sin_nombre"): string {
   let clean = value
@@ -94,7 +96,7 @@ export function validateRootFolderName(rawName: string): { valid: boolean; clean
   if (trimmed === "." || trimmed === "..") {
     return { valid: false, cleaned: "", error: "El nombre de la carpeta no puede ser '.' ni '..'." };
   }
-  if (INVALID_WINDOWS_CHARS.test(trimmed)) {
+  if (HAS_INVALID_WINDOWS_CHARS.test(trimmed)) {
     return { valid: false, cleaned: "", error: 'El nombre contiene caracteres no permitidos en Windows (< > : " / \\ | ? *).' };
   }
   if (trimmed.endsWith(".")) {
